@@ -92,7 +92,7 @@ export default function Home() {
 
       <WelcomeMessage />
 
-      
+
       {/* Hero */}
       <section className="relative px-5 pb-20 pt-20 sm:px-8 sm:pb-28 sm:pt-28">
         <div className="absolute left-1/2 top-0 -z-0 h-96 w-96 -translate-x-1/2 rounded-full bg-indigo-600/15 blur-[120px]" />
@@ -478,7 +478,7 @@ const WelcomeMessage = () => {
   useEffect(() => {
     const checkConnection = async () => {
       try {
-        const { data } = await api.get('/health');
+        const { data } = await api.get('/api/health');
 
         if (data.success) {
           setMessage(data.message);
