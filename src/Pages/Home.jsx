@@ -15,6 +15,12 @@ import {
   FaStar,
 } from 'react-icons/fa'
 
+
+import { useEffect, useState } from 'react';
+import { CheckCircle2, LoaderCircle, WifiOff } from 'lucide-react';
+import api from '../api.js'; // Adjust path to your Axios instance
+
+
 const features = [
   {
     icon: <FaClipboardCheck />,
@@ -84,6 +90,9 @@ export default function Home() {
         </nav>
       </header>
 
+      <WelcomeMessage />
+
+      
       {/* Hero */}
       <section className="relative px-5 pb-20 pt-20 sm:px-8 sm:pb-28 sm:pt-28">
         <div className="absolute left-1/2 top-0 -z-0 h-96 w-96 -translate-x-1/2 rounded-full bg-indigo-600/15 blur-[120px]" />
@@ -457,3 +466,67 @@ export default function Home() {
     </main>
   )
 }
+
+
+
+
+const WelcomeMessage = () => {
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [connected, setConnected] = useState(false);
+
+  useEffect(() => {
+    const checkConnection = async () => {
+      try {
+        const { data } = await api.get('/health');
+
+        if (data.success) {
+          setMessage(data.message);
+          setConnected(true);
+        } else {
+          throw new Error('Connection unsuccessful');
+        }
+      } catch (error) {
+        console.error('Backend connection failed:', error);
+        setMessage('Unable to connect to AssessPeak server.');
+        setConnected(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkConnection();
+  }, []);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+    >
+      {loading ? (
+        <>
+          <LoaderCircle className="animate-spin text-blue-600" size={22} />
+          <p className="text-sm text-slate-500">
+            Connecting to AssessPeak...
+          </p>
+        </>
+      ) : (
+        <>
+          {connected ? (
+            <CheckCircle2 className="shrink-0 text-green-600" size={22} />
+          ) : (
+            <WifiOff className="shrink-0 text-red-500" size={22} />
+          )}
+
+          <div>
+            <p className="text-sm font-semibold text-slate-800">
+              {connected ? 'Welcome!' : 'Connection Error'}
+            </p>
+            <p className="text-sm text-slate-500">{message}</p>
+          </div>
+        </>
+      )}
+    </motion.div>
+  );
+};

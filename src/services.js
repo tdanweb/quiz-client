@@ -23,6 +23,6 @@ export const askPostsAssistant = async (prompt) => {
   }
 
   // Real API call to your Express controller
-  const response = await apiClient.post('/ai/posts-assistant', { prompt });
+  const response = await apiClient.post('/api/ai/test', { prompt });
   return response.data;
 };
