@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Toggle this to false when connecting to your real Express backend
-const USE_DUMMY_AI = true;
+const USE_DUMMY_AI = false;
 
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
