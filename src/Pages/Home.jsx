@@ -18,7 +18,8 @@ import {
 
 import { useEffect, useState } from 'react';
 import { CheckCircle2, LoaderCircle, WifiOff } from 'lucide-react';
-import api from '../api.js'; // Adjust path to your Axios instance
+import api, { mainAPI } from '../api.js'; // Adjust path to your Axios instance
+import axios from 'axios';
 
 
 const features = [
@@ -478,7 +479,8 @@ const WelcomeMessage = () => {
   useEffect(() => {
     const checkConnection = async () => {
       try {
-        const { data } = await api.get('/api/health');
+        const  data  = await axios.get(`${mainAPI}/api/health`)
+        // api.get('/api/health');
 
         if (data.success) {
           setMessage(data.message);
