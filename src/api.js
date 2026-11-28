@@ -16,7 +16,7 @@ const api = axios.create({
 })
 
 
-export const mainAPI = import.meta.env.VITE_API_URL 
+export const mainAPI = import.meta.env.VITE_API_URL || 'http://localhost:5050'
 export default api
 
 
