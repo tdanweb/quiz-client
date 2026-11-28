@@ -470,8 +470,6 @@ export default function Home() {
 }
 
 
-
-
 const WelcomeMessage = () => {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -480,19 +478,34 @@ const WelcomeMessage = () => {
   useEffect(() => {
     const checkConnection = async () => {
       try {
-        const  data  = await axios.get(`${mainAPI}/api/health`)
-        // api.get('/api/health');
+        const response = await axios.get(
+          `${mainAPI}/api/health`,
+          { timeout: 15000 }
+        );
+
+        const data = response.data;
 
         if (data.success) {
-          setMessage(data.message);
+          setMessage(data.message || 'Server connected successfully.');
           setConnected(true);
         } else {
-          throw new Error('Connection unsuccessful');
+          throw new Error(data.message || 'Connection unsuccessful');
         }
+
       } catch (error) {
-        console.error('Backend connection failed:', error);
-        setMessage('Unable to connect to AssessPeak server.');
+        console.error(
+          'Backend connection failed:',
+          error.response?.data || error.message
+        );
+
+        setMessage(
+          error.response?.data?.message ||
+          error.message ||
+          'Unable to connect to AssessPeak server.'
+        );
+
         setConnected(false);
+
       } finally {
         setLoading(false);
       }
