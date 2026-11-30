@@ -208,6 +208,7 @@ export default function AdminSetup() {
     try {
       const payload = {
         fullName: form.fullName.trim(),
+        ownerName: form.fullName.trim(),
         email: form.email.trim().toLowerCase(),
         phone: form.phone.trim(),
         bankName: form.bankName.trim(),
@@ -227,7 +228,7 @@ export default function AdminSetup() {
         password: form.password,
       }
 
-      const response = await fetch(`${API_URL}/auth/register`, {
+      const response = await fetch(`${API_URL}/api/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

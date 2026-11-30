@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Sparkles, Send, Loader2, FileText, AlertCircle, RotateCcw } from 'lucide-react';
-import { askPostsAssistant } from './services.js';
+import { askPostsAssistant, askPostAI } from './services.js';
 
 const QUICK_PROMPTS = [
   'Summarize the last 10 posts',
@@ -178,6 +178,97 @@ export default function AITest() {
           
         </div>
       </div>
+    </div>
+  );
+}
+
+
+
+
+//GPT
+export function GPTPostAI() {
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleAsk = async (e) => {
+    e.preventDefault();
+
+    if (!question.trim() || loading) return;
+
+    setLoading(true);
+    setError("");
+    setAnswer("");
+
+    try {
+      const data = await askPostAI(question);
+
+      if (data.success) {
+        setAnswer(data.answer);
+      } else {
+        setError(data.message || "Something went wrong.");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Unable to connect to the AI assistant."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto p-5 rounded-2xl bg-white shadow-lg">
+
+      <h2 className="text-2xl font-bold text-slate-900">
+        Ask Our AI
+      </h2>
+
+      <p className="text-sm text-slate-500 mt-2 mb-5">
+        Ask questions about our latest published posts.
+      </p>
+
+      <form onSubmit={handleAsk} className="space-y-3">
+
+        <textarea
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="Ask something about our posts..."
+          rows={4}
+          maxLength={1000}
+          className="w-full border rounded-xl p-3 outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+
+        <button
+          type="submit"
+          disabled={loading || !question.trim()}
+          className="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold disabled:opacity-50"
+        >
+          {loading ? "Thinking..." : "Ask AI"}
+        </button>
+
+      </form>
+
+      {error && (
+        <p className="mt-4 text-red-600 text-sm">
+          {error}
+        </p>
+      )}
+
+      {answer && (
+        <div className="mt-5 p-4 rounded-xl bg-slate-50 border">
+          <h3 className="font-semibold text-slate-800 mb-2">
+            AI Response
+          </h3>
+
+          <p className="text-slate-700 whitespace-pre-wrap leading-7">
+            {answer}
+          </p>
+        </div>
+      )}
+
     </div>
   );
 }

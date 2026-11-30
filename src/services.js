@@ -26,3 +26,16 @@ export const askPostsAssistant = async (prompt) => {
   const response = await apiClient.post('/api/ai/test', { prompt });
   return response.data;
 };
+
+
+
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5050/api";
+
+export const askPostAI = async (question) => {
+  const response = await axios.post(`${API_URL}/api/ai/gpt-test`, {
+    question
+  });
+
+  return response.data;
+};

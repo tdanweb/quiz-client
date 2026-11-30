@@ -3,16 +3,28 @@ import Home from './Pages/Home.jsx'
 import About from './Pages/About.jsx'
 import AdminSetup from './Pages/AdminSetup.jsx'
 import Poster from './Pages/Poster.jsx'
-import AITest from './AITest.jsx'
+import AITest, {GPTPostAI} from './AITest.jsx'
+import AuthPage from './Pages/LoginPage.jsx'
+import AdminLogin from './admin-controls/LoginAdmin.jsx'
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<Home />}/>
+      <Route path="/login" element={<AuthPage/>}/>
+      <Route path="/register" element={<AuthPage/>}/>
+
       <Route path="/ai-test" element={<AITest />} />
+      <Route path="/ai-test-gpt" element={<GPTPostAI />} />
       <Route path="/about" element={<About />} />
+
+
+      {/* ADMIN SECTION */}
       <Route path="/admin-post" element={<Poster/>}/>
       <Route path="/admin-setup" element={<AdminSetup />} />
+      <Route path="/admin/login" element={<AdminLogin/>} />
+      {/*<Route  path="/assesspeak-admin-account"  element={<AssessPeakAdminAccount />}/>*/}
+
       <Route
         path="*"
         element={
