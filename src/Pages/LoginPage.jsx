@@ -93,13 +93,14 @@ export default function AuthPage() {
                 exit={{ opacity: 0, x: -15 }}
                 transition={{ duration: 0.2 }}
               >
-                <Signup
-                  onSwitch={() => switchForm(true)}
-                  onSuccess={(message) => {
-                    setSuccessMessage(message);
-                    switchForm(true);
-                  }}
-                />
+<Signup
+  onSwitch={() => switchForm(true)}
+  onSuccess={(message) => {
+    setSuccessMessage(message);
+    setIsLogin(true);
+    navigate('/login', { replace: true });
+  }}
+/>
               </motion.div>
             )}
           </AnimatePresence>

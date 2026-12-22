@@ -112,6 +112,7 @@ export default function Signup({ onSwitch, onSuccess }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError('');
 
     if (form.password.length < 6) {
@@ -167,7 +168,7 @@ export default function Signup({ onSwitch, onSuccess }) {
           'Account created successfully. Please sign in.'
         );
       }
-
+///error spot
     } catch (err) {
       setError(
         err.response?.data?.message ||
