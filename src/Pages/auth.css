@@ -27,8 +27,8 @@
   height: 350px;
   background: linear-gradient(
     135deg,
-    var(--auth-navy),
-    #243d68
+    rgb(255, 211, 211),
+    #262d39
   );
   border-radius: 0 0 45% 45% / 0 0 12% 12%;
 }
