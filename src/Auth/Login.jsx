@@ -197,7 +197,7 @@ export default function Login({ onSwitch }) {
           onClick={onSwitch}
           disabled={loading}
         >
-          Create Account
+          Create Account Now!
         </button>
       </div>
 
