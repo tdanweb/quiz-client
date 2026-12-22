@@ -1,7 +1,10 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import axios from "axios";
+import { mainAPI } from "../api";
+
 import {
   FaLock,
   FaEnvelope,
@@ -15,34 +18,6 @@ import {
   FaSpinner
 } from "react-icons/fa";
 
-// Mimicked Admin API
-const mockAdminLogin = async (email, password) => {
-  await new Promise((resolve) => setTimeout(resolve, 1400));
-
-  // Demo credentials
-  const demoAdmin = {
-    email: "admin@assesspeak.com",
-    password: "Admin@123"
-  };
-
-  if (!email || !password) {
-    throw new Error("Please enter your email and password.");
-  }
-
-  if (email.toLowerCase() !== demoAdmin.email) {
-    throw new Error("No administrator account found with this email.");
-  }
-
-  if (password !== demoAdmin.password) {
-    throw new Error("Incorrect administrator password.");
-  }
-
-  return {
-    success: true,
-    message: "Administrator authenticated successfully."
-  };
-};
-
 export default function AdminLogin() {
   const navigate = useNavigate();
 
@@ -53,88 +28,114 @@ export default function AdminLogin() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [accessGranted, setAccessGranted] = useState(false);
+  const [popup, setPopup] = useState(null);
+
+  // Check for an existing admin session.
+  useEffect(() => {
+    const token = localStorage.getItem("assesspeak-admin-token");
+
+    if (token) {
+      // Token presence alone does not establish validity.
+      // AdminOnlyAccount will verify authorization.
+      navigate("/assesspeak-admin-account", {
+        replace: true
+      });
+    }
+  }, [navigate]);
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
+    setForm(prev => ({
+      ...prev,
       [e.target.name]: e.target.value
-    });
+    }));
 
-    setError("");
+    if (popup?.type === "error") {
+      setPopup(null);
+    }
   };
-const handleSubmit = async (e) => {
-  e.preventDefault();
 
-  if (loading) return;
+  const showPopup = (type, message) => {
+    setPopup({ type, message });
+  };
 
-  const API_URL = (
-    import.meta.env.VITE_API_URL || "http://localhost:5000/api"
-  ).replace(/\/$/, "");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  const mainAPI = `${API_URL}/auth/admin/login`;
+    if (loading) return;
 
-  setError("");
-
-  if (!form.email.trim() || !form.password) {
-    setError("Please enter your email and password.");
-    return;
-  }
-
-  setLoading(true);
-
-  try {
-    const response = await fetch(mainAPI, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email: form.email.trim().toLowerCase(),
-        password: form.password,
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(
-        data.message || "Authentication failed. Please try again."
+    if (!form.email.trim() || !form.password) {
+      showPopup(
+        "error",
+        "Please enter your email and password."
       );
+      return;
     }
 
-    // Save authentication details
-    localStorage.setItem("ownerToken", data.token);
-    localStorage.setItem("ownerData", JSON.stringify(data.owner));
+    setLoading(true);
+    setPopup(null);
 
-    // Display successful login popup
-    setAccessGranted(true);
+    try {
+      const response = await axios.post(
+        `${mainAPI}/api/auth/admin/login`,
+        {
+          email: form.email.trim().toLowerCase(),
+          password: form.password
+        }
+      );
 
-    setTimeout(() => {
-      navigate("/assesspeak-admin-account", {
-        replace: true,
-      });
-    }, 1500);
+      const data = response.data;
 
-  } catch (err) {
-    console.error("Admin Login Error:", err);
+      if (!data.success || !data.token) {
+        throw new Error(
+          data.message || "Authentication failed."
+        );
+      }
 
-    setError(
-      err.message === "Failed to fetch"
-        ? "Unable to connect to the server. Please check your connection."
-        : err.message || "Authentication failed."
-    );
+      // Store admin authentication token.
+      localStorage.setItem(
+        "assesspeak-admin-token",
+        data.token
+      );
 
-  } finally {
-    setLoading(false);
-  }
-};
+      // Store administrator profile.
+      localStorage.setItem(
+        "assesspeak-owner-data",
+        JSON.stringify(data.owner)
+      );
+
+      showPopup(
+        "success",
+        data.message || "Administrator login successful."
+      );
+
+      // Redirect after successful popup.
+      setTimeout(() => {
+        navigate("/assesspeak-admin-account", {
+          replace: true
+        });
+      }, 1600);
+
+    } catch (err) {
+      console.error("Admin Login Error:", err);
+
+      const message =
+        err.response?.data?.message ||
+        err.message ||
+        "Unable to complete login. Please try again.";
+
+      showPopup("error", message);
+
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#070D1C] flex items-center justify-center px-4 py-10 relative overflow-hidden">
 
       {/* Background decoration */}
       <div className="absolute w-80 h-80 bg-indigo-600/20 blur-[120px] rounded-full -top-20 -left-20" />
+
       <div className="absolute w-80 h-80 bg-cyan-500/10 blur-[120px] rounded-full -bottom-20 -right-20" />
 
       <motion.div
@@ -170,6 +171,7 @@ const handleSubmit = async (e) => {
         <div className="bg-[#101A30]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
 
           <div className="mb-7">
+
             <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-[2px] mb-3">
               <FaShieldAlt />
               Secure Administrator Access
@@ -182,6 +184,7 @@ const handleSubmit = async (e) => {
             <p className="text-slate-400 text-sm mt-2">
               Sign in to access your administrative dashboard.
             </p>
+
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -202,6 +205,8 @@ const handleSubmit = async (e) => {
                   onChange={handleChange}
                   placeholder="admin@example.com"
                   autoComplete="username"
+                  required
+                  disabled={loading}
                   className="w-full bg-[#080F20] border border-white/10 rounded-xl py-3.5 pl-11 pr-4 text-white placeholder:text-slate-600 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/10 transition"
                 />
               </div>
@@ -223,6 +228,8 @@ const handleSubmit = async (e) => {
                   onChange={handleChange}
                   placeholder="Enter your password"
                   autoComplete="current-password"
+                  required
+                  disabled={loading}
                   className="w-full bg-[#080F20] border border-white/10 rounded-xl py-3.5 pl-11 pr-12 text-white placeholder:text-slate-600 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/10 transition"
                 />
 
@@ -236,26 +243,11 @@ const handleSubmit = async (e) => {
               </div>
             </div>
 
-            {/* Error message */}
-            <AnimatePresence>
-              {error && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="flex items-start gap-3 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm"
-                >
-                  <FaTimesCircle className="mt-0.5 shrink-0" />
-                  <span>{error}</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
             {/* Login button */}
             <motion.button
               whileHover={{ scale: loading ? 1 : 1.015 }}
               whileTap={{ scale: loading ? 1 : 0.98 }}
-              disabled={loading || accessGranted}
+              disabled={loading}
               type="submit"
               className="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 disabled:opacity-60 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-600/20 transition"
             >
@@ -304,47 +296,69 @@ const handleSubmit = async (e) => {
 
       </motion.div>
 
-      {/* Successful authentication popup */}
+      {/* Authentication popup */}
       <AnimatePresence>
-        {accessGranted && (
+        {popup && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#050B18]/90 backdrop-blur-md flex items-center justify-center px-5"
+            className="fixed inset-0 z-50 bg-[#050B18]/85 backdrop-blur-sm flex items-center justify-center px-5"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.8, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9 }}
               transition={{ type: "spring", stiffness: 180 }}
-              className="bg-[#111D34] border border-emerald-400/20 rounded-3xl p-9 max-w-sm w-full text-center shadow-2xl"
+              className="bg-[#111D34] border border-white/10 rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl"
             >
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.2, type: "spring" }}
-                className="w-20 h-20 mx-auto rounded-full bg-emerald-500/10 flex items-center justify-center mb-5"
-              >
-                <FaCheckCircle className="text-emerald-400 text-5xl" />
-              </motion.div>
 
-              <h2 className="text-2xl font-black text-white tracking-wide">
-                ACCESS GRANTED
-              </h2>
+              {popup.type === "success" ? (
+                <>
+                  <FaCheckCircle className="text-emerald-400 text-5xl mx-auto mb-5" />
 
-              <p className="text-slate-400 text-sm mt-3 leading-6">
-                Administrator authentication successful.
-                Preparing your control centre...
-              </p>
+                  <h2 className="text-xl font-black text-white">
+                    ACCESS GRANTED
+                  </h2>
 
-              <div className="mt-6 h-1.5 bg-white/10 rounded-full overflow-hidden">
-                <motion.div
-                  initial={{ width: "0%" }}
-                  animate={{ width: "100%" }}
-                  transition={{ duration: 1.5, ease: "linear" }}
-                  className="h-full bg-emerald-400 rounded-full"
-                />
-              </div>
+                  <p className="text-slate-400 text-sm mt-3 leading-6">
+                    {popup.message}
+                    <br />
+                    Preparing your control centre...
+                  </p>
+                </>
+              ) : (
+                <>
+                  <FaTimesCircle className="text-red-400 text-5xl mx-auto mb-5" />
+
+                  <h2 className="text-xl font-black text-white">
+                    ACCESS DENIED
+                  </h2>
+
+                  <p className="text-slate-400 text-sm mt-3 leading-6">
+                    {popup.message}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => setPopup(null)}
+                    className="mt-6 px-7 py-3 rounded-xl bg-red-500/10 text-red-400 border border-red-500/20 font-semibold text-sm hover:bg-red-500/20 transition"
+                  >
+                    Try Again
+                  </button>
+                </>
+              )}
+
+              {popup.type === "success" && (
+                <div className="mt-6 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <motion.div
+                    initial={{ width: "0%" }}
+                    animate={{ width: "100%" }}
+                    transition={{ duration: 1.5, ease: "linear" }}
+                    className="h-full bg-emerald-400 rounded-full"
+                  />
+                </div>
+              )}
 
             </motion.div>
           </motion.div>

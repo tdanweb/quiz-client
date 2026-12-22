@@ -327,7 +327,7 @@ export default function AdminSetup() {
           </div>
 
           <a
-            href="/login"
+            href="/admin/login"
             className="text-sm font-semibold text-indigo-600 transition hover:text-indigo-800"
           >
             Sign in

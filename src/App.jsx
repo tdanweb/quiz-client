@@ -6,6 +6,7 @@ import Poster from './Pages/Poster.jsx'
 import AITest, {GPTPostAI} from './AITest.jsx'
 import AuthPage from './Pages/LoginPage.jsx'
 import AdminLogin from './admin-controls/LoginAdmin.jsx'
+import AdminOnlyAccount from './admin-controls/AdminAccount.jsx'
 
 export default function App() {
   return (
@@ -23,7 +24,18 @@ export default function App() {
       <Route path="/admin-post" element={<Poster/>}/>
       <Route path="/admin-setup" element={<AdminSetup />} />
       <Route path="/admin/login" element={<AdminLogin/>} />
+
       {/*<Route  path="/assesspeak-admin-account"  element={<AssessPeakAdminAccount />}/>*/}
+      <Route  path="/assesspeak-admin-account*"  
+            element={<AdminOnlyAccount><h4> ADMIN LAYOUT HERE, WELCOME.....</h4></AdminOnlyAccount>}>
+      </Route>
+
+      {/* User Section */}
+      <Route  path="/assesspeak-user*"  
+            element={<AdminOnlyAccount> <h4> ADMIN LAYOUT HERE, WELCOME..... </h4> </AdminOnlyAccount>}>
+      </Route>
+
+
 
       <Route
         path="*"
