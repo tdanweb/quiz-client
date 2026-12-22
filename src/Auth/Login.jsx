@@ -1,8 +1,9 @@
 
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import axios from 'axios';
-import { mainAPI } from '../api';
+import { mainAPI } from '../../api';
 
 import {
   FaEnvelope,
@@ -10,6 +11,8 @@ import {
   FaEye,
   FaEyeSlash,
   FaArrowRight,
+  FaSpinner,
+  FaTimesCircle,
 } from 'react-icons/fa';
 
 export default function Login({ onSwitch }) {
@@ -26,58 +29,76 @@ export default function Login({ onSwitch }) {
   const [error, setError] = useState('');
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
+    setForm(prev => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    });
+    }));
+
+    setError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+
+    if (loading) return;
 
     if (!form.email.trim() || !form.password) {
-      setError('Please enter your email and password.');
+      setError('Please provide your email/username and password.');
       return;
     }
 
     try {
       setLoading(true);
+      setError('');
 
       const response = await axios.post(
         `${mainAPI}/login`,
         {
-          email: form.email.trim().toLowerCase(),
+          email: form.email.trim(),
           password: form.password,
         }
       );
 
       const data = response.data;
 
-      // Expected backend response: { success: true, token: "..." }
-      const token = data.token;
-
-      if (!data.success || !token) {
+      if (!data.success || !data.token) {
         throw new Error(
-          data.message || 'Login failed. Please try again.'
+          data.message || 'Unable to authenticate your account.'
         );
       }
 
-      // Store authentication token
-      localStorage.setItem('assesspeak-user-token', token);
+      // Save user authentication token.
+      localStorage.setItem(
+        'assesspeak-user-token',
+        data.token
+      );
 
-      // Redirect to intended page or homepage
+      // Optional user information for frontend display.
+      localStorage.setItem(
+        'assesspeak-user-data',
+        JSON.stringify({
+          username: data.username,
+          fullname: data.fullname,
+        })
+      );
+
+      // Redirect to intended page or homepage.
       const redirectTo =
         location.state?.from?.pathname || '/';
 
-      navigate(redirectTo, { replace: true });
+      navigate(redirectTo, {
+        replace: true,
+      });
 
     } catch (err) {
+      console.error('User Login Error:', err);
+
       setError(
         err.response?.data?.message ||
         err.message ||
-        'Unable to login. Please try again.'
+        'Unable to log in. Please try again.'
       );
+
     } finally {
       setLoading(false);
     }
@@ -85,28 +106,40 @@ export default function Login({ onSwitch }) {
 
   return (
     <form className="auth-form" onSubmit={handleSubmit}>
+
+      {/* Error message */}
       {error && (
-        <div className="auth-error">{error}</div>
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="auth-error"
+        >
+          <FaTimesCircle style={{ marginRight: 7 }} />
+          {error}
+        </motion.div>
       )}
 
+      {/* Email / Username */}
       <div className="auth-field">
-        <label>Email Address</label>
+        <label>Email Address or Username</label>
 
         <div className="auth-input-wrap">
           <FaEnvelope />
 
           <input
-            type="email"
+            type="text"
             name="email"
-            placeholder="Enter your email"
+            placeholder="Enter email or username"
             value={form.email}
             onChange={handleChange}
-            autoComplete="email"
+            autoComplete="username"
             required
+            disabled={loading}
           />
         </div>
       </div>
 
+      {/* Password */}
       <div className="auth-field">
         <label>Password</label>
 
@@ -121,6 +154,7 @@ export default function Login({ onSwitch }) {
             onChange={handleChange}
             autoComplete="current-password"
             required
+            disabled={loading}
           />
 
           <button
@@ -134,21 +168,39 @@ export default function Login({ onSwitch }) {
         </div>
       </div>
 
-      <button
+      {/* Submit */}
+      <motion.button
         type="submit"
         className="auth-submit"
         disabled={loading}
+        whileTap={{ scale: loading ? 1 : 0.98 }}
       >
-        {loading ? 'Signing in...' : 'Sign In'}
-        {!loading && <FaArrowRight />}
-      </button>
+        {loading ? (
+          <>
+            <FaSpinner className="animate-spin" />
+            Signing in...
+          </>
+        ) : (
+          <>
+            Sign In
+            <FaArrowRight />
+          </>
+        )}
+      </motion.button>
 
+      {/* Signup toggle */}
       <div className="auth-switch">
         Don't have an account?
-        <button type="button" onClick={onSwitch}>
+
+        <button
+          type="button"
+          onClick={onSwitch}
+          disabled={loading}
+        >
           Create Account
         </button>
       </div>
+
     </form>
   );
 }
