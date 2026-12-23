@@ -47,7 +47,6 @@ const features = [
 ]
 
 //mimick loading effect and checks
-
 export default function Home() {
 
 return (
@@ -90,6 +89,13 @@ return (
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-500"
             >
               Get started <FaArrowRight className="text-xs" />
+            </Link>
+
+            <Link
+              to="/site-controls/header-cards"
+              className="inline-flex items-center gap-2 rounded-xl bg-purple-800 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-500"
+            >
+              Admin Cards <FaArrowRight className="text-xs" />
             </Link>
           </div>
         </nav>
