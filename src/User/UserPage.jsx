@@ -2,6 +2,15 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
+
+//User Home Page
+export default function UserHomePage(){
+ return <div>Welcome to User HomePage 
+  <br></br>
+  Dashboard with several children routes
+ </div> 
+}
+
 export function ValidateUser() {
     const navigate = useNavigate();
     //step 1: check if user is logged in
@@ -31,3 +40,4 @@ export function ValidateUser() {
     </div>
   );
 }
+

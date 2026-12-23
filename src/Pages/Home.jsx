@@ -22,6 +22,7 @@ import { CheckCircle2, LoaderCircle, WifiOff } from 'lucide-react';
 import api, { mainAPI } from '../api.js'; // Adjust path to your Axios instance
 import axios from 'axios';
 import PortalAccessCard from '../components/access-btn.jsx';
+import HomeHeaderCards from '../components/home-header-card.jsx';
 
 
 const features = [
@@ -95,6 +96,9 @@ return (
       </header>
 
       <WelcomeMessage />
+
+      {/*Heading Card Here - initial Load Message - 18sec max */}
+      <HomeHeaderCards/>
 
       <PortalAccessCard />
       {/* Hero */}
@@ -262,7 +266,7 @@ return (
             </div>
 
             <Link
-              to="/admin-setup"
+              to="/register"
               className="inline-flex items-center justify-center gap-3 rounded-xl bg-cyan-600 px-6 py-4 font-bold text-white shadow-lg shadow-cyan-600/20 transition hover:-translate-y-0.5 hover:bg-cyan-500"
             >
               Prepare with AssessPeak <FaArrowRight />

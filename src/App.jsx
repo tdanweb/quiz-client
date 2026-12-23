@@ -7,34 +7,40 @@ import AITest, {GPTPostAI} from './AITest.jsx'
 import AuthPage from './Pages/LoginPage.jsx'
 import AdminLogin from './admin-controls/LoginAdmin.jsx'
 import AdminOnlyAccount from './admin-controls/AdminAccount.jsx'
+import UserHomePage, { ValidateUser } from './User/UserPage.jsx'
+import AdminHomePage from './admin-pages/AdminHome.jsx'
+import { HomeHeaderSliderSetUp } from './site-control-center/SetUp1.jsx'
 
 export default function App() {
   return (
     <Routes>
+      {/*Pages */}
       <Route path="/" element={<Home />}/>
-      <Route path="/login" element={<AuthPage/>}/>
-      <Route path="/register" element={<AuthPage/>}/>
-
-      <Route path="/ai-test" element={<AITest />} />
-      <Route path="/ai-test-gpt" element={<GPTPostAI />} />
       <Route path="/about" element={<About />} />
 
-
-      {/* ADMIN SECTION */}
-      <Route path="/admin-post" element={<Poster/>}/>
+      {/* Auths */}
+      <Route path="/login" element={<AuthPage/>}/>
+      <Route path="/register" element={<AuthPage/>}/>
       <Route path="/admin-setup" element={<AdminSetup />} />
       <Route path="/admin/login" element={<AdminLogin/>} />
 
-      {/*<Route  path="/assesspeak-admin-account"  element={<AssessPeakAdminAccount />}/>*/}
-      <Route  path="/assesspeak-admin-account*"  
-            element={<AdminOnlyAccount><h4> ADMIN LAYOUT HERE, WELCOME.....</h4></AdminOnlyAccount>}>
+
+      {/*ADMIN/OWNERS SECTION*/}
+      <Route  path="/assesspeak-admin-account*"  element={<AdminOnlyAccount> <AdminHomePage/> </AdminOnlyAccount>}>
+        <Route index element={<div>Main Admin Dashboard Home </div>}/>
+        <Route path="admin-home" element={<div>Main Admin Dashboard Home </div>}/>
       </Route>
 
       {/* User Section */}
-      <Route  path="/assesspeak-user*"  
-            element={<AdminOnlyAccount> <h4> ADMIN LAYOUT HERE, WELCOME..... </h4> </AdminOnlyAccount>}>
+      <Route  path="/assesspeak-user*"  element={<ValidateUser> <UserHomePage/> </ValidateUser>}>
+        <Route index element={<div>Main User Dashboard Home </div>}/>
+        <Route path="user-home" element={<div>Main User Dashboard Home </div>}/>
       </Route>
 
+      {/* Testing Features */}
+      <Route path="/ai-test" element={<AITest />} />
+      <Route path="/ai-test-gpt" element={<GPTPostAI />} />
+      <Route path="/admin-post" element={<Poster/>}/>
 
 
       <Route
@@ -46,6 +52,9 @@ export default function App() {
           </main>
         }
       />
+
+      {/* Site Control Center: (Testing Phase to be Protected Later) */}
+      <Route path="/site-controls/header-cards" element={<HomeHeaderSliderSetUp/>}/>
     </Routes>
   )
 }
