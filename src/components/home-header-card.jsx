@@ -3,7 +3,7 @@ import axios from "axios";
 import CardSlider from "./card-slider";
 import { mainAPI } from "../api";
 
-const API = `${mainAPI}/get-homepage-cards`;
+const API = `${mainAPI}/api/get-homepage-cards`;
 const MAX_WAIT = 18;
 
 const preloadImage = (src) =>
