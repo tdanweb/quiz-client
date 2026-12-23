@@ -52,7 +52,7 @@ export default function Login({ onSwitch }) {
       setError('');
 
       const response = await axios.post(
-        `${mainAPI}/login`,
+        `${mainAPI}/api/login`,
         {
           email: form.email.trim(),
           password: form.password,
