@@ -346,13 +346,9 @@ export function ValidateUser() {
           </div>
 
           <h2 className="text-xl font-extrabold">
-            Verifying your account
+           Loading, Please Wait..
           </h2>
 
-          <p className="mt-3 text-sm leading-6 text-slate-300">
-            Please wait while we securely validate your
-            AssessPeak session and account permissions.
-          </p>
 
           <div className="mx-auto mt-7 h-1.5 w-48 overflow-hidden rounded-full bg-white/10">
             <motion.div
