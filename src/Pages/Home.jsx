@@ -101,7 +101,7 @@ return (
         </nav>
       </header>
 
-      <WelcomeMessage />
+     {/* <WelcomeMessage /> */}
 
       {/*Heading Card Here - initial Load Message - 18sec max */}
       <HomeHeaderCards/>
