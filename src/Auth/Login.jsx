@@ -84,7 +84,7 @@ export default function Login({ onSwitch }) {
 
       // Redirect to intended page or homepage.
       const redirectTo =
-        location.state?.from?.pathname || '/';
+        location.state?.from?.pathname || '/assesspeak-user';
 
       navigate(redirectTo, {
         replace: true,
