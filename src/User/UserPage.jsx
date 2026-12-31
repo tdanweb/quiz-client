@@ -13,7 +13,6 @@ import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
 import {
-  ShieldCheck,
   ShieldAlert,
   LoaderCircle,
   LayoutDashboard,
