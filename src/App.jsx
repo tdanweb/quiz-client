@@ -10,12 +10,14 @@ import AdminOnlyAccount from './admin-controls/AdminAccount.jsx'
 import UserHomePage, { ValidateUser } from './User/UserPage.jsx'
 import AdminHomePage from './admin-pages/AdminHome.jsx'
 import { HomeHeaderSliderSetUp } from './site-control-center/SetUp1.jsx'
+import { SinglePost } from './User/SinglePost.jsx'
 
 export default function App() {
   return (
     <Routes>
       {/*Pages */}
       <Route path="/" element={<Home />}/>
+      <Route path="/blog/:id" element={<SinglePost/>}/>
       <Route path="/about" element={<About />} />
 
       {/* Auths */}
@@ -32,7 +34,7 @@ export default function App() {
       </Route>
 
       {/* User Section */}
-      <Route  path="/assesspeak-user*"  element={<ValidateUser> <UserHomePage/> </ValidateUser>}>
+      <Route  path="/assesspeak-user/*"  element={<ValidateUser> <UserHomePage/> </ValidateUser>}>
         <Route index element={<div>Main User Dashboard Home</div>}/>
         <Route path="user-home" element={<div>Main User Dashboard Home </div>}/>
       </Route>
@@ -48,7 +50,7 @@ export default function App() {
         element={
           <main className="p-10 text-center">
             <h1 className="text-3xl font-bold">404</h1>
-            <p className="mt-2">Page not found.</p>
+            <p className="mt-2">Page not found!</p>
           </main>
         }
       />

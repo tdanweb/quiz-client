@@ -1,7 +1,14 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { mainAPI } from "../api";
+const api = `${mainAPI}/api/user/validate`;
+
+// --------------------------------------------------
+// USER HOME PAGE
+// --------------------------------------------------
+
+
+import React, { useState } from "react";
+import { Outlet, NavLink, useNavigate } from "react-router-dom";
 
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -10,215 +17,257 @@ import {
   ShieldAlert,
   LoaderCircle,
   LayoutDashboard,
-  UserRound,
-  BookOpen,
-  ClipboardList,
+  FileText,
+  PlusCircle,
+  Users,
+  Settings,
   LogOut,
-  ArrowRight,
+  Menu,
+  X,
+  ChevronRight,
+  ShieldCheck,
 } from "lucide-react";
 
 const TOKEN_KEY = "assesspeak-user-token";
 const USER_KEY = "assesspeak-user-data";
 
-const api = `${mainAPI}/api/user/validate`;
+export default function UserHomePage() {
+  const navigate = useNavigate();
 
-// --------------------------------------------------
-// USER HOME PAGE
-// --------------------------------------------------
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-export default function UserHomePage({ user, onLogout }) {
-  const displayName = user?.fullname || user?.username || "User";
+  // Initial user setup
+  const user = JSON.parse(
+    localStorage.getItem(USER_KEY) || "null"
+  );
 
-  const dashboardItems = [
+  const displayName =
+    user?.fullname || user?.username || "Admin";
+
+  const navigation = [
     {
-      title: "My Dashboard",
-      description: "Your personal learning overview.",
+      title: "Dashboard",
+      path: "/admin",
       icon: LayoutDashboard,
+      end: true,
     },
     {
-      title: "Question Banks",
-      description: "Access your available question banks.",
-      icon: BookOpen,
+      title: "All Posts",
+      path: "/admin/posts",
+      icon: FileText,
     },
     {
-      title: "My Exams",
-      description: "Manage and review your exam activities.",
-      icon: ClipboardList,
+      title: "Create Post",
+      path: "/admin/posts/create",
+      icon: PlusCircle,
+    },
+    {
+      title: "Users",
+      path: "/admin/users",
+      icon: Users,
+    },
+    {
+      title: "Settings",
+      path: "/admin/settings",
+      icon: Settings,
     },
   ];
 
+  const handleLogout = () => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    navigate("/login", { replace: true });
+  };
+
+  const closeSidebar = () => setSidebarOpen(false);
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
-      {/* HEADER */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-          <div className="flex items-center gap-3">
-            <img
-              src="/logo-small.png"
-              alt="AssessPeak"
-              className="h-10 w-10 object-contain"
-            />
 
-            <div>
-              <h1 className="font-extrabold tracking-tight text-slate-900">
-                AssessPeak
-              </h1>
-              <p className="text-xs text-slate-500">
-                Your learning space
-              </p>
-            </div>
-          </div>
+      {/* MOBILE OVERLAY */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closeSidebar}
+            className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* SIDEBAR */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:translate-x-0 ${
+          sidebarOpen
+            ? "translate-x-0"
+            : "-translate-x-full"
+        }`}
+      >
+
+        {/* LOGO */}
+        <div className="flex h-20 items-center justify-between border-b border-slate-100 px-5">
+
+          <img
+            src="/assesspeak-logo.png"
+            alt="AssessPeak"
+            className="h-12 w-auto max-w-[175px] object-contain"
+          />
 
           <button
-            onClick={onLogout}
-            className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-red-50 hover:text-red-600"
+            onClick={closeSidebar}
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
           >
-            <LogOut size={17} />
-            <span className="hidden sm:inline">Logout</span>
+            <X size={20} />
           </button>
+
         </div>
-      </header>
 
-      <main className="mx-auto max-w-6xl px-5 py-8">
-        {/* WELCOME */}
-        <motion.section
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-900 p-7 text-white shadow-xl sm:p-10"
-        >
-          <div className="absolute -right-10 -top-20 h-64 w-64 rounded-full bg-blue-400/10 blur-3xl" />
-          <div className="absolute -bottom-24 right-1/3 h-48 w-48 rounded-full bg-indigo-400/10 blur-3xl" />
+        {/* USER PROFILE */}
+        <div className="border-b border-slate-100 p-4">
 
-          <div className="relative z-10">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-blue-100">
-              <ShieldCheck size={15} />
-              Verified account
+          <div className="flex items-center gap-3 rounded-xl bg-blue-50 p-3">
+
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-700 font-bold uppercase text-white">
+              {displayName.charAt(0)}
             </div>
 
-            <p className="text-sm text-blue-200">
-              Welcome back,
-            </p>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-slate-900">
+                {displayName}
+              </p>
 
-            <h2 className="mt-1 text-3xl font-black sm:text-4xl">
-              {displayName}!
-            </h2>
-
-            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">
-              Your AssessPeak learning journey continues here.
-              Stay consistent, practise regularly, and keep improving.
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-semibold capitalize">
-                {user?.userCategory || "User"} Account
-              </span>
-
-              {user?.examRegistered && (
-                <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-semibold">
-                  {user.examRegistered}
-                </span>
-              )}
-            </div>
-          </div>
-        </motion.section>
-
-        {/* ACCOUNT OVERVIEW */}
-        <section className="mt-8">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <h3 className="text-lg font-extrabold text-slate-900">
-                Your Workspace
-              </h3>
-              <p className="mt-1 text-sm text-slate-500">
-                Everything you need to get started.
+              <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-blue-700">
+                <ShieldCheck size={13} />
+                Administrator
               </p>
             </div>
 
-            <LayoutDashboard className="text-blue-700" size={23} />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {dashboardItems.map((item, index) => {
-              const Icon = item.icon;
+        </div>
 
-              return (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-                >
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                    <Icon size={23} />
-                  </div>
+        {/* NAVIGATION */}
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-6">
 
-                  <h4 className="font-bold text-slate-900">
-                    {item.title}
-                  </h4>
+          <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+            Workspace
+          </p>
 
-                  <p className="mt-2 text-sm leading-6 text-slate-500">
-                    {item.description}
-                  </p>
+          {navigation.map((item) => {
+            const Icon = item.icon;
 
-                  <div className="mt-5 flex items-center gap-2 text-sm font-bold text-blue-700">
-                    Explore
-                    <ArrowRight size={16} />
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </section>
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.end}
+                onClick={closeSidebar}
+                className={({ isActive }) =>
+                  `group flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold transition-all ${
+                    isActive
+                      ? "bg-blue-700 text-white shadow-md shadow-blue-700/20"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-blue-700"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className="flex items-center gap-3">
+                      <Icon size={19} />
+                      {item.title}
+                    </span>
 
-        {/* PROFILE SUMMARY */}
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
+                    {isActive && (
+                      <ChevronRight size={16} />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+
+        </nav>
+
+        {/* SIDEBAR FOOTER */}
+        <div className="border-t border-slate-100 p-4">
+
+          <button
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-red-500 transition hover:bg-red-50"
+          >
+            <LogOut size={19} />
+            Sign Out
+          </button>
+
+          <p className="mt-4 text-center text-[10px] text-slate-400">
+            AssessPeak Admin Panel
+          </p>
+
+        </div>
+
+      </aside>
+
+
+      {/* MAIN CONTENT */}
+      <div className="min-h-screen lg:pl-64">
+
+        {/* HEADER */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-50 text-indigo-700">
-              <UserRound size={21} />
-            </div>
+
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
+            >
+              <Menu size={22} />
+            </button>
 
             <div>
-              <h3 className="font-bold text-slate-900">
-                Account Information
-              </h3>
-              <p className="text-xs text-slate-500">
-                Your registered account details
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                AssessPeak
               </p>
+
+              <h1 className="text-sm font-extrabold text-slate-900 sm:text-base">
+                Admin Workspace
+              </h1>
             </div>
+
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="text-xs text-slate-400">Full name</p>
-              <p className="mt-1 font-semibold">
-                {user?.fullname || "Not provided"}
+          {/* HEADER USER */}
+          <div className="flex items-center gap-3">
+
+            <div className="hidden text-right sm:block">
+              <p className="text-sm font-bold text-slate-800">
+                {displayName}
+              </p>
+
+              <p className="text-[11px] text-slate-400">
+                Administrator
               </p>
             </div>
 
-            <div>
-              <p className="text-xs text-slate-400">Email address</p>
-              <p className="mt-1 break-all font-semibold">
-                {user?.email || "Not provided"}
-              </p>
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 font-bold uppercase text-blue-700">
+              {displayName.charAt(0)}
             </div>
 
-            <div>
-              <p className="text-xs text-slate-400">Account category</p>
-              <p className="mt-1 font-semibold capitalize">
-                {user?.userCategory || "User"}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs text-slate-400">Account verification</p>
-              <p className="mt-1 font-semibold text-green-600">
-                {user?.isVerified ? "Verified" : "Not verified"}
-              </p>
-            </div>
           </div>
-        </section>
-      </main>
+
+        </header>
+
+
+        {/* NESTED PAGE CONTENT */}
+        <main className="min-h-[calc(100vh-64px)] p-4 sm:p-6 lg:p-8">
+
+          <Outlet />
+
+        </main>
+
+      </div>
+
     </div>
   );
 }
