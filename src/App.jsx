@@ -13,7 +13,7 @@ import AdminDashboard, { ValidateUser } from './User/UserPage.jsx'
 import AdminHomePage from './admin-pages/AdminHome.jsx'
 import { HomeHeaderSliderSetUp } from './site-control-center/SetUp1.jsx'
 import { SinglePost } from './User/SinglePost.jsx'
-import UserHomePage from './AllUserAccount/UserHome.jsx'
+import UserHomePageII from './AllUserAccount/UserHome.jsx'
 
 export default function App() {
   return (
@@ -37,7 +37,7 @@ export default function App() {
       </Route>
 
       {/* User Section */}
-      <Route  path="/assesspeak-user/*"  element={<ValidateUser> <UserHomePage/> </ValidateUser>}>
+      <Route  path="/assesspeak-user/*"  element={<ValidateUser> <UserHomePageII/> </ValidateUser>}>
         <Route index element={<div>Main User Dashboard Home</div>}/>
         <Route path="user-home" element={<div>Main User Dashboard Home </div>}/>
       </Route>
