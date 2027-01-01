@@ -30,7 +30,7 @@ import {
 const TOKEN_KEY = "assesspeak-user-token";
 const USER_KEY = "assesspeak-user-data";
 
-export default function UserHomePage() {
+export default function AdminDashboard() {
   const navigate = useNavigate();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);

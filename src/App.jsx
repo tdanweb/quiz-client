@@ -7,7 +7,10 @@ import AITest, {GPTPostAI} from './AITest.jsx'
 import AuthPage from './Pages/LoginPage.jsx'
 import AdminLogin from './admin-controls/LoginAdmin.jsx'
 import AdminOnlyAccount from './admin-controls/AdminAccount.jsx'
-import UserHomePage, { ValidateUser } from './User/UserPage.jsx'
+import AdminDashboard, { ValidateUser } from './User/UserPage.jsx'
+import UserHomePage from './AllUserAccount/UserHome.jsx'
+
+
 import AdminHomePage from './admin-pages/AdminHome.jsx'
 import { HomeHeaderSliderSetUp } from './site-control-center/SetUp1.jsx'
 import { SinglePost } from './User/SinglePost.jsx'
