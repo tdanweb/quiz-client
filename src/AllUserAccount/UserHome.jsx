@@ -294,7 +294,7 @@ export default function UserHomePage() {
                       <div className="profile-details">
 
                         <div>
-                          <span>Email</span>
+                          <span>Email Here: </span>
                           <strong>
                             {userData?.email || "Not provided"}
                           </strong>
