@@ -37,7 +37,7 @@ export default function App() {
       </Route>
 
       {/* User Section */}
-      <Route  path="/assesspeak-user/*"  element={<ValidateUser> <UserHomePageII/> </ValidateUser>}>
+      <Route  path="/assesspeak-user-account/*"  element={<ValidateUser> <UserHomePageII/> </ValidateUser>}>
         <Route index element={<div>Main User Dashboard Home</div>}/>
         <Route path="user-home" element={<div>Main User Dashboard Home </div>}/>
       </Route>
