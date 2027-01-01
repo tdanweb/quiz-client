@@ -8,12 +8,12 @@ import AuthPage from './Pages/LoginPage.jsx'
 import AdminLogin from './admin-controls/LoginAdmin.jsx'
 import AdminOnlyAccount from './admin-controls/AdminAccount.jsx'
 import AdminDashboard, { ValidateUser } from './User/UserPage.jsx'
-import UserHomePage from './AllUserAccount/UserHome.jsx'
 
 
 import AdminHomePage from './admin-pages/AdminHome.jsx'
 import { HomeHeaderSliderSetUp } from './site-control-center/SetUp1.jsx'
 import { SinglePost } from './User/SinglePost.jsx'
+import UserHomePage from './AllUserAccount/UserHome.jsx'
 
 export default function App() {
   return (
@@ -31,7 +31,7 @@ export default function App() {
 
 
       {/*ADMIN/OWNERS SECTION*/}
-      <Route  path="/assesspeak-admin-account*"  element={<AdminOnlyAccount> <AdminHomePage/> </AdminOnlyAccount>}>
+      <Route  path="/assesspeak-admin-account/*"  element={<AdminOnlyAccount> <AdminHomePage/> </AdminOnlyAccount>}>
         <Route index element={<div>Main Admin Dashboard Home </div>}/>
         <Route path="admin-home" element={<div>Main Admin Dashboard Home </div>}/>
       </Route>
