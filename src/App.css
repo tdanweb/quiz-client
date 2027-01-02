@@ -28,3 +28,129 @@ code,
 .question-number {
   font-family: 'DM Mono', monospace;
 }
+
+
+/*
+Active cards
+*/
+
+.active-session-wrapper {
+  width: 100%;
+  margin: 20px 0;
+}
+
+.active-session-heading {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: var(--text-color, #202124);
+}
+
+.active-session-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+.active-session-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 320px;
+  max-width: 480px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+.active-session-avatar {
+  width: 55px;
+  height: 55px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #eef2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.active-session-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.active-session-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.active-session-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #15803d;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.active-session-info h4 {
+  font-size: 15px;
+  margin: 0 0 3px;
+}
+
+.active-session-info p {
+  font-size: 12px;
+  margin: 3px 0;
+  color: #6b7280;
+  overflow-wrap: anywhere;
+}
+
+.active-session-role {
+  display: inline-block;
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #eef2ff;
+  color: #3730a3;
+  margin-top: 6px;
+}
+
+.active-session-action {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: #172554;
+  color: white;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.active-session-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+@media (max-width: 480px) {
+  .active-session-card {
+    flex-wrap: wrap;
+  }
+
+  .active-session-action {
+    width: 100%;
+    justify-content: center;
+  }
+}

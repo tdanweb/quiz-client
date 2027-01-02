@@ -80,6 +80,7 @@ export default function UserHomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
+
   const handleLogout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -87,6 +88,7 @@ export default function UserHomePage() {
     setMenuOpen(false);
     navigate("/login", { replace: true });
   }, [navigate]);
+
 
   const getUserDetails = useCallback(
     async (signal) => {
@@ -107,7 +109,7 @@ export default function UserHomePage() {
           signal,
         });
 
-        setUserData(data?.user || data);
+        setUserData(data?.data?.user || data);
       } catch (err) {
         if (axios.isCancel(err)) return;
 

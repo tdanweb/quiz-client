@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { mainAPI } from '../api';
@@ -15,6 +14,7 @@ import {
   FaArrowRight,
   FaChalkboardTeacher,
   FaUserGraduate,
+  FaUserShield,
   FaTimes,
 } from 'react-icons/fa';
 
@@ -37,12 +37,20 @@ const examOptions = [
   'Other',
 ];
 
+// Preserving the exact values requested ("admin", "teacher", "sudent")
+const userCategories = [
+  { value: 'student', label: 'Student', icon: FaUserGraduate },
+  { value: 'teacher', label: 'Teacher', icon: FaChalkboardTeacher },
+  { value: 'admin', label: 'Admin', icon: FaUserShield },
+];
+
 const initialForm = {
   fullname: '',
   email: '',
   password: '',
   phone: '',
   accountType: 'Exam Candidate',
+  userCategory: 'student',
   category: '',
   examRegistered: '',
   passport: null,
@@ -138,7 +146,7 @@ export default function Signup({ onSwitch, onSuccess }) {
       formData.append('password', form.password);
       formData.append('phone', form.phone.trim());
       formData.append('accountType', form.accountType);
-
+      formData.append('userCategory', form.userCategory);
       if (form.accountType === 'Exam Candidate') {
         formData.append('category', form.category);
         formData.append('examRegistered', form.examRegistered);
@@ -168,7 +176,6 @@ export default function Signup({ onSwitch, onSuccess }) {
           'Account created successfully. Please sign in.'
         );
       }
-///error spot
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -229,6 +236,34 @@ export default function Signup({ onSwitch, onSuccess }) {
             <FaChalkboardTeacher />
             <span>Teacher</span>
           </button>
+        </div>
+      </div>
+
+      {/* User category */}
+      <div className="auth-field">
+        <label>User Category</label>
+
+        <div className="account-type-options">
+          {userCategories.map(({ value, label, icon: Icon }) => (
+            <button
+              key={value}
+              type="button"
+              className={`account-type-card ${
+                form.userCategory === value ? 'active' : ''
+              }`}
+              onClick={() =>
+                handleChange({
+                  target: {
+                    name: 'userCategory',
+                    value,
+                  },
+                })
+              }
+            >
+              <Icon />
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
       </div>
 

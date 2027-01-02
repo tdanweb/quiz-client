@@ -14,14 +14,11 @@ import {
   FaRegClock,
   FaStar,
 } from 'react-icons/fa'
-
-
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, LoaderCircle, WifiOff } from 'lucide-react';
 
 import api, { mainAPI } from '../api.js'; // Adjust path to your Axios instance
 import axios from 'axios';
-import PortalAccessCard from '../components/access-btn.jsx';
 import HomeHeaderCards from '../components/home-header-card.jsx';
 
 
@@ -101,12 +98,12 @@ return (
         </nav>
       </header>
 
-     {/* <WelcomeMessage /> */}
-
+      
       {/*Heading Card Here - initial Load Message - 18sec max */}
       <HomeHeaderCards/>
 
-      <PortalAccessCard />
+      <ActiveSessionCards />
+
       {/* Hero */}
       <section className="relative px-5 pb-20 pt-20 sm:px-8 sm:pb-28 sm:pt-28">
         <div className="absolute left-1/2 top-0 -z-0 h-96 w-96 -translate-x-1/2 rounded-full bg-indigo-200/50 blur-[120px]" />
@@ -487,80 +484,147 @@ return (
   )
 };
 
+//active sessions cards
+import {
+  ShieldCheck,
+  Users,
+  UserRound,
+  ArrowRight,
+} from "lucide-react";
 
-const WelcomeMessage = () => {
+const ActiveSessionCards = () => {
+  const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState('');
-  const [connected, setConnected] = useState(false);
 
   useEffect(() => {
-    const checkConnection = async () => {
+    const detectSessions = async () => {
+      const token = localStorage.getItem("assesspeak-user-token");
+
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      const endpoints = [
+        `${mainAPI}/api/user/active-sessions`,
+        `${mainAPI}/api/admin/active-card`
+      ];
+
       try {
-        const response = await axios.get(
-          `${mainAPI}/api/health`,
-          { timeout: 15000 }
+        const results = await Promise.allSettled(
+          endpoints.map((url) =>
+            axios.get(url, {
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            })
+          )
         );
 
-        const data = response.data;
+        const activeSessions = results
+          .filter(
+            (result) =>
+              result.status === "fulfilled" &&
+              result.value.data?.success === true
+          )
+          .map((result, index) => ({
+            ...result.value.data,
+            sessionType: index === 0 ? "user" : "admin"
+          }));
 
-        if (data.success) {
-          setMessage(data.message || 'Server connected successfully.');
-          setConnected(true);
-        } else {
-          throw new Error(data.message || 'Connection unsuccessful');
-        }
+        setSessions(activeSessions);
 
       } catch (error) {
-        console.error(
-          'Backend connection failed:',
-          error.response?.data || error.message
-        );
-
-        setMessage(
-          error.response?.data?.message ||
-          error.message ||
-          'Unable to connect to AssessPeak server.'
-        );
-
-        setConnected(false);
-
+        console.error("Session detection error:", error);
       } finally {
         setLoading(false);
       }
     };
 
-    checkConnection();
+    detectSessions();
   }, []);
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex items-center gap-3 border border-slate-200 bg-white p-4 shadow-sm"
-    >
-      {loading ? (
-        <>
-          <LoaderCircle className="animate-spin text-blue-600" size={22} />
-          <p className="text-sm text-slate-500">
-            Connecting to AssessPeak Server...
-          </p>
-        </>
-      ) : (
-        <>
-          {connected ? (
-            <CheckCircle2 className="shrink-0 text-green-600" size={22} />
-          ) : (
-            <WifiOff className="shrink-0 text-red-500" size={22} />
-          )}
+  if (loading) {
+    return (
+      <div className="active-session-loading">
+        <LoaderCircle className="animate-spin" size={20} />
+        <span>Detecting active sessions...</span>
+      </div>
+    );
+  }
 
-          <div>
-            <p className="text-sm font-semibold text-slate-800">
-              {connected ? 'Welcome!' : 'Connection Error'}
-            </p>
-            <p className="text-sm text-slate-500">{message}</p>
-          </div>
-        </>
-      )}
-    </motion.div>
+  if (!sessions.length) return null;
+
+  return (
+    <div className="active-session-wrapper">
+
+      <h3 className="active-session-heading">
+        Continue where you left off
+      </h3>
+
+      <div className="active-session-list">
+
+        {sessions.map((session, index) => {
+          const user = session.user;
+
+          return (
+            <div
+              className="active-session-card"
+              key={session.sessionType}
+            >
+
+              <div className="active-session-avatar">
+                {user.profileImage ? (
+                  <img
+                    src={user.profileImage}
+                    alt={user.username}
+                  />
+                ) : (
+                  <UserRound size={32} />
+                )}
+              </div>
+
+              <div className="active-session-info">
+
+                <div className="active-session-status">
+                  <ShieldCheck size={15} />
+                  <span>Active session detected</span>
+                </div>
+
+                <h4>{user.fullname || user.username}</h4>
+
+                <p>@{user.username}</p>
+
+                <p className="active-session-email">
+                  {user.email}
+                </p>
+
+                <span className="active-session-role">
+                  {session.sessionType === "admin"
+                    ? "Channel Administrator"
+                    : user.userCategory}
+                </span>
+
+              </div>
+
+<button
+  className="active-session-action"
+  onClick={() => {
+    window.location.href =
+      session.sessionType === "admin"
+        ? "/assesspeak-admin-channels"
+        : "/assesspeak-user-account";
+  }}
+>
+  Continue to Account
+  <ArrowRight size={16} />
+</button>
+
+            </div>
+          );
+        })}
+
+      </div>
+    </div>
   );
 };

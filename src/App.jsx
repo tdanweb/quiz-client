@@ -16,6 +16,9 @@ import { SinglePost } from './User/SinglePost.jsx'
 
 import UserHomePage from './AllUserAccount/UserHome.jsx'
 
+import CreateChannel from './admin-pages/create-channel.jsx'
+import { Channels } from './User/chanels.jsx'
+
 export default function App() {
   return (
     <Routes>
@@ -32,7 +35,7 @@ export default function App() {
 
 
       {/*ADMIN/OWNERS SECTION*/}
-      <Route  path="/assesspeak-admin-account/*"  element={<AdminOnlyAccount> <AdminHomePage/> </AdminOnlyAccount>}>
+      <Route  path="/assesspeak-admin-channels/*"  element={<AdminOnlyAccount> <AdminHomePage/> </AdminOnlyAccount>}>
         <Route index element={<div>Main Admin Dashboard Home </div>}/>
         <Route path="admin-home" element={<div>Main Admin Dashboard Home </div>}/>
       </Route>
@@ -41,6 +44,10 @@ export default function App() {
       <Route  path="/assesspeak-user-account/*"  element={<ValidateUser> <UserHomePage/> </ValidateUser>}>
         <Route index element={<div>Main User Dashboard Home</div>}/>
         <Route path="user-home" element={<div>Main User Dashboard Home </div>}/>
+        <Route path="channel" element={<Channels/>}/>
+
+        {/*Admin THough*/}
+        <Route path="create-channel" element={<CreateChannel/>}/>
       </Route>
 
       {/* Testing Features */}
